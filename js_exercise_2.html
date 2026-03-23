@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Javascript Web Output #2</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            margin-bottom: 4px;
+        }
+
+        .form-group label {
+            width: 120px;
+        }
+
+        .form-group input {
+            width: 180px;
+        }
+
+        .button-group {
+            margin-top: 8px;
+            margin-left: 120px;
+        }
+
+        fieldset {
+            border: 2px solid black;
+            margin-top: 20px;
+        }
+
+        legend {
+            font-weight: bold;
+            padding: 0 5px;
+        }
+
+        .no-record {
+            color: red;
+            margin: 5px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th, td {
+            padding: 0;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Javascript Web Output #2</h2>
+
+<div class="form-group">
+    <label>First Name:</label>
+    <input type="text" id="fname">
+</div>
+
+<div class="form-group">
+    <label>Middle Name:</label>
+    <input type="text" id="mname">
+</div>
+
+<div class="form-group">
+    <label>Last Name:</label>
+    <input type="text" id="lname">
+</div>
+
+<div class="form-group">
+    <label>Age:</label>
+    <input type="number" id="age">
+</div>
+
+<div class="button-group">
+    <button id="mainBtn" onclick="handleSubmit()">Insert</button>
+    <button onclick="clearFields()">Clear</button>
+</div>
+
+<fieldset>
+    <legend>Records</legend>
+
+    <p id="noRecordMsg" class="no-record">No Records...</p>
+
+    <table id="recordTable" class="hidden">
+        <thead>
+            <tr>
+                <th>First Name</th>
+                <th>Middle Name</th>
+                <th>Last Name</th>
+                <th>Age</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</fieldset>
+
+<div id="extraControls" class="hidden">
+    <br>
+    <button onclick="clearRecords()">Clear Records</button>
+
+    Sort by:
+    <select id="sortField">
+        <option value="lname">Last Name</option>
+        <option value="fname">First Name</option>
+    </select>
+
+    <select id="sortOrder">
+        <option value="asc">A-Z</option>
+        <option value="desc">Z-A</option>
+    </select>
+
+    <button onclick="sortRecords()">Sort</button>
+    <button onclick="saveData()">Save to Local Storage</button>
+</div>
+
+<script>
+let data = [];
+let editIndex = -1;
+
+function handleSubmit() {
+    let fname = document.getElementById("fname").value;
+    let mname = document.getElementById("mname").value;
+    let lname = document.getElementById("lname").value;
+    let age = document.getElementById("age").value;
+
+    if (fname === "" || lname === "" || age === "") {
+        alert("Fill required fields!");
+        return;
+    }
+
+    if (editIndex === -1) {
+        data.push({fname, mname, lname, age});
+    } else {
+        data[editIndex] = {fname, mname, lname, age};
+        editIndex = -1;
+        document.getElementById("mainBtn").textContent = "Insert";
+    }
+
+    displayData();
+    clearFields();
+}
+
+function displayData() {
+    let table = document.getElementById("tableBody");
+    table.innerHTML = "";
+
+    document.getElementById("recordTable").classList.remove("hidden");
+    document.getElementById("extraControls").classList.remove("hidden");
+    document.getElementById("noRecordMsg").style.display = "none";
+
+    data.forEach((p, i) => {
+        table.innerHTML += `
+        <tr>
+            <td>${p.fname}</td>
+            <td>${p.mname}</td>
+            <td>${p.lname}</td>
+            <td>${p.age}</td>
+            <td>
+                <button onclick="editRecord(${i})">Edit</button>
+                <button onclick="deleteRecord(${i})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function editRecord(i) {
+    let p = data[i];
+
+    document.getElementById("fname").value = p.fname;
+    document.getElementById("mname").value = p.mname;
+    document.getElementById("lname").value = p.lname;
+    document.getElementById("age").value = p.age;
+
+    editIndex = i;
+
+    document.getElementById("mainBtn").textContent = "Update";
+}
+
+function deleteRecord(i) {
+    data.splice(i, 1);
+
+    if (data.length === 0) {
+        document.getElementById("recordTable").classList.add("hidden");
+        document.getElementById("extraControls").classList.add("hidden");
+        document.getElementById("noRecordMsg").style.display = "block";
+    }
+
+    displayData();
+}
+
+function clearFields() {
+    document.getElementById("fname").value = "";
+    document.getElementById("mname").value = "";
+    document.getElementById("lname").value = "";
+    document.getElementById("age").value = "";
+
+    editIndex = -1;
+    document.getElementById("mainBtn").textContent = "Insert";
+}
+
+function clearRecords() {
+    data = [];
+    document.getElementById("tableBody").innerHTML = "";
+    document.getElementById("recordTable").classList.add("hidden");
+    document.getElementById("extraControls").classList.add("hidden");
+    document.getElementById("noRecordMsg").style.display = "block";
+}
+
+function sortRecords() {
+    let field = document.getElementById("sortField").value;
+    let order = document.getElementById("sortOrder").value;
+
+    data.sort((a, b) => {
+        let A = a[field].toLowerCase();
+        let B = b[field].toLowerCase();
+        return order === "asc" ? A.localeCompare(B) : B.localeCompare(A);
+    });
+
+    displayData();
+}
+
+function saveData() {
+    localStorage.setItem("records", JSON.stringify(data));
+    alert("Saved!");
+}
+</script>
+
+</body>
+</html>
